@@ -26,7 +26,7 @@ This project is designed so that anyone can **fork** the repo and start coding i
 To get this up and running in one second, just copy-paste this:
 
 ```bash
-git clone <this-repo-url> && cd dev-env-bootstrapper && ./bootstrap.sh
+git clone github.com/0xzcr/dev-env-bootstrapper && cd dev-env-bootstrapper && ./bootstrap.sh
 ```
 
 **That's it.** The script will handle the heavy lifting. Once it's done, just run:
@@ -42,16 +42,16 @@ Just run this in your terminal:
 ./bootstrap.sh
 ```
 
-### 🚩 Optional Flags
+###  Optional Flags
 * `--docs`: Install Sphinx for documentation.
 * `--lint`: Install Black, Flake8, and iSort for pretty code.
 
-## 🛑 Failure Behavior
+##  Failure Behavior
 If something breaks, the script stops immediately and tells you why. No half-baked setups here!
 
-## 🎓 Junior/Sophomore Tips
+##  Tips
 * Don't run this as sudo! It will ask for permissions if it needs them.
 * Make sure you have Homebrew (macOS) or apt (Ubuntu).
 * If it fails, read the error message—I tried to make them actually helpful.
 
-Happy coding! ✨
+Happy coding! 
