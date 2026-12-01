@@ -11,8 +11,14 @@ install_linux_deps() {
         return
     fi
 
+    # root (containers, CI) has no sudo and does not need it
+    SUDO="sudo"
+    if [ "$EUID" -eq 0 ]; then
+        SUDO=""
+    fi
+
     log_info "Updating apt packages... (might ask for sudo)"
-    sudo apt-get update -y
+    $SUDO apt-get update -y
 
     DEPS=(
         "build-essential"
@@ -30,7 +36,7 @@ install_linux_deps() {
             log_info "$dep is already installed. nice!"
         else
             log_info "Installing $dep..."
-            sudo apt-get install -y "$dep"
+            $SUDO apt-get install -y "$dep"
         fi
     done
 
