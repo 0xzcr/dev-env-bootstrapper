@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# run from the repo root wherever the script is called from, so scripts/ and .venv resolve
+cd "$(dirname "$0")"
+
 source "scripts/common.sh"
 source "scripts/install_macos.sh"
 source "scripts/install_linux.sh"
@@ -38,7 +41,8 @@ fi
 PYTHON_VERSION=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
 log_info "Found Python $PYTHON_VERSION"
 
-if [[ $(echo "$PYTHON_VERSION < 3.10" | bc -l) -eq 1 ]]; then
+# compare as version tuples: as decimals (the old bc check) 3.9 looks bigger than 3.10
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
     log_error "Your Python is too old ($PYTHON_VERSION). We need at least 3.10."
     exit 1
 fi
@@ -65,11 +69,17 @@ if [ "$INSTALL_LINT" = true ]; then
     .venv/bin/pip install flake8 black isort
 fi
 log_info "Setting up pre-commit hooks..."
-if [ -d ".git" ]; then
-    echo "#!/bin/sh" > .git/hooks/pre-commit
-    echo "echo 'Checking your code before you commit!'" >> .git/hooks/pre-commit
-    chmod +x .git/hooks/pre-commit
-    log_success "Basic git hook installed."
+if HOOKS_DIR=$(git rev-parse --git-path hooks 2>/dev/null); then
+    if [ -e "$HOOKS_DIR/pre-commit" ]; then
+        # never overwrite a hook someone already set up
+        log_info "A pre-commit hook already exists. leaving it alone."
+    else
+        mkdir -p "$HOOKS_DIR"
+        echo "#!/bin/sh" > "$HOOKS_DIR/pre-commit"
+        echo "echo 'Checking your code before you commit!'" >> "$HOOKS_DIR/pre-commit"
+        chmod +x "$HOOKS_DIR/pre-commit"
+        log_success "Basic git hook installed."
+    fi
 else
     log_warn "Not a git repo. Skipping hooks!"
 fi

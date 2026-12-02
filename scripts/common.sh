@@ -59,13 +59,26 @@ detect_env() {
     export OS_TYPE ARCH_TYPE SHELL_NAME IS_CI
 }
 
+# --- Network check with whichever HTTP client this machine has ---
+can_reach() {
+    if command -v curl > /dev/null 2>&1; then
+        curl -fsS --max-time 10 -o /dev/null "$1"
+    elif command -v python3 > /dev/null 2>&1; then
+        python3 -c "import sys, urllib.request; urllib.request.urlopen(sys.argv[1], timeout=10)" "$1" > /dev/null 2>&1
+    else
+        wget -q --timeout=10 -O /dev/null "$1"
+    fi
+}
+
 # --- Prerequisite Checks ---
 check_prereqs() {
     log_info "Checking if your machine is ready for this journey..."
 
     # Check Network
-    log_info "Testing internet connection (pinging google.com)..."
-    if ! ping -c 1 google.com > /dev/null 2>&1; then
+    # ping is missing from many containers and blocked on some networks, so check the
+    # package index the script actually downloads from, over HTTPS
+    log_info "Testing internet connection (reaching pypi.org)..."
+    if ! can_reach https://pypi.org/simple/; then
         log_error "No internet? I need cat videos and dependencies to survive! Please check your connection."
         exit 1
     fi
